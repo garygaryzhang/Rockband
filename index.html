@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Living Room Legends</title>
+<meta name="claude:search" content="A party band game for one big screen and several phones, in the style of Rock Band or Guitar Hero. The TV or tablet shows the stage, note highways, lyrics and a QR code; each player scans it and their phone becomes the drums, guitar, bass or microphone. Red screen-printed gig poster look with an animated cartoon band. Four rock songs, three difficulty levels, scores and stars.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--red:#e8391f;--deep:#a81f12;--ink:#17100e;--bone:#fff1dc;--sun:#ffd21f;--me:#ffd21f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--bone)}
+body{font:600 17px/1.4 Barlow,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+[hidden]{display:none!important}
+h1,h2,.d{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.02;margin:0}
+p{margin:0}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;border:3px solid var(--ink);border-radius:10px;background:var(--bone);color:var(--ink);padding:8px 18px;font-weight:700;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+.go{background:var(--sun);font:400 22px/1 "Bowlby One",Impact,sans-serif;padding:14px 26px}
+.quiet{background:transparent;color:var(--bone);border-color:rgba(255,241,220,.45)}
+.view{position:fixed;inset:0;overflow:auto;padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+/* first screen */
+#home{display:flex;flex-direction:column;justify-content:flex-end;gap:18px}
+#home h1{font-size:clamp(44px,9vw,112px);text-shadow:.05em .05em 0 var(--ink)}
+#home .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#home form{display:flex;gap:8px}
+input{min-height:52px;font-size:18px;border:3px solid var(--ink);border-radius:10px;background:var(--bone);color:var(--ink);padding:8px 14px;-webkit-user-select:text;user-select:text}
+#code{width:9.5em;text-transform:uppercase}
+/* big screen lobby */
+#lobby{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) clamp(230px,27vw,400px);gap:14px 24px}
+#lobby h1{font-size:clamp(30px,4.6vw,76px);text-shadow:.05em .05em 0 var(--ink)}
+#ticket{grid-column:2;grid-row:1/3;align-self:start;background:var(--bone);color:var(--ink);border-radius:14px;padding:clamp(12px,1.5vw,22px);text-align:center;box-shadow:8px 8px 0 var(--ink)}
+#qr{width:100%;aspect-ratio:1;display:grid;place-items:center}
+#qr svg{width:100%;height:100%;display:block}
+#ticket .d{font-size:clamp(20px,2.2vw,34px)}
+#big{font-size:clamp(34px,4.4vw,70px)!important;margin-top:4px}
+#url{font-size:clamp(13px,1.1vw,18px);overflow-wrap:anywhere}
+#deck{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--ink);border-radius:14px;padding:12px}
+#songs{display:flex;flex-wrap:wrap;gap:8px;flex:1}
+#songs button,.songs button{background:transparent;color:var(--bone);border-color:rgba(255,241,220,.35);text-align:left;line-height:1.15}
+#songs small,.songs small{display:block;font-size:13px;font-weight:600;opacity:.75}
+#songs .on,.songs .on{background:var(--bone);color:var(--ink);border-color:var(--bone)}
+.step{display:flex;align-items:center;gap:6px;font-size:15px}.step button{min-width:44px;min-height:44px;padding:0}
+#hud{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;display:flex;gap:8px}
+#hud button{min-height:44px;font-size:15px}
+#over{display:grid;place-items:center;background:rgba(23,16,14,.72)}
+.card{background:var(--bone);color:var(--ink);border-radius:16px;padding:clamp(18px,3vw,40px);width:min(760px,100%);text-align:center;box-shadow:10px 10px 0 var(--deep)}
+.card h2{font-size:clamp(30px,5vw,60px)}
+.stars{display:flex;justify-content:center;gap:6px;margin:14px 0}.stars svg{width:clamp(38px,6vw,68px)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+.res div{border-radius:10px;padding:10px;color:var(--ink)}.res b{display:block;font:400 24px/1.1 "Bowlby One",Impact,sans-serif}
+/* phone */
+#setup,#wait{background:var(--red)}
+#setup>div,#wait>div{max-width:520px;margin:auto;display:grid;gap:14px}
+#setup h1,#wait h1{font-size:34px}
+#roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#roles button{min-height:104px;background:var(--c);text-align:left;display:flex;flex-direction:column;justify-content:flex-end;font:400 23px/1 "Bowlby One",Impact,sans-serif}
+#roles small{font:600 14px/1.2 Barlow,sans-serif;margin-top:5px}
+#roles button:last-child{grid-column:1/-1;min-height:62px}
+#roles .on{outline:5px solid var(--bone);outline-offset:-1px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.seg button{background:transparent;color:var(--bone);border-color:rgba(255,241,220,.6);padding:8px 4px}.seg .on{background:var(--bone);color:var(--ink)}
+.songs{display:grid;gap:8px}
+#wait{background:var(--me);color:var(--ink)}#wait .quiet,#wait .songs button,#wait .seg button{color:var(--ink);border-color:var(--ink)}#wait .songs .on,#wait .seg .on{background:var(--ink);color:var(--bone)}
+#wait .go{background:var(--ink);color:var(--bone)}
+#play{touch-action:none}#pc{touch-action:none}
+#power{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(8px,env(safe-area-inset-top)) + 54px);z-index:2}
+#cheer{position:fixed;inset:0;border:0;border-radius:0;background:var(--red);color:var(--bone);font:400 54px/1.05 "Bowlby One",Impact,sans-serif;padding:20px}
+#msg{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bone);border:3px solid var(--bone);border-radius:10px;padding:10px 16px;z-index:9;width:max-content;max-width:calc(100% - 32px)}
+@media(max-width:760px){#lobby{grid-template:auto auto auto/1fr}#ticket{grid-column:1;grid-row:auto;justify-self:center;width:min(300px,100%)}}
+@media(max-height:560px){#lobby h1{font-size:30px}#ticket{width:210px;justify-self:end;padding:10px}#songs small{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<section id="home" class="view">
+  <h1>Living Room<br>Legends</h1>
+  <p>One big screen. Every phone is an instrument.</p>
+  <div class="row">
+    <button class="go" id="bHost">This is the big screen</button>
+    <form id="fJoin"><input id="code" maxlength="4" placeholder="Band code" aria-label="Band code" autocomplete="off" autocapitalize="characters"><button>Join on phone</button></form>
+  </div>
+</section>
+
+<section id="lobby" class="view" hidden>
+  <div><h1>Living Room Legends</h1><p id="who">Scan to grab an instrument. Empty spots play themselves.</p></div>
+  <aside id="ticket"><p class="d">Scan to play</p><div id="qr"></div><p id="url"></p><p class="d" id="big"></p></aside>
+  <div id="deck"><div id="songs"></div>
+    <div class="step" title="Raise this if the notes arrive before the music"><span>Sound delay</span><button id="lagD" aria-label="Less delay">-</button><span id="lag">0 ms</span><button id="lagU" aria-label="More delay">+</button></div>
+    <claude-share></claude-share>
+    <button class="go" id="bStart">Start the show</button></div>
+</section>
+<div id="hud" hidden><button id="bFull">Full screen</button><button id="bPause">Pause</button><button id="bQuit">End song</button></div>
+<section id="over" class="view" hidden></section>
+
+<section id="setup" class="view" hidden><div>
+  <h1>Join the band</h1>
+  <input id="name" maxlength="12" placeholder="Your name" aria-label="Your name" autocomplete="off">
+  <div id="roles"></div>
+  <div class="seg" id="diffs"></div>
+  <button class="go" id="bReady">I'm in</button>
+</div></section>
+<section id="wait" class="view" hidden><div>
+  <h1 id="wT"></h1><p id="wP"></p>
+  <button id="bMic" hidden>Turn on the microphone</button>
+  <button class="go" id="wGo">Start the show</button>
+  <div class="songs" id="wS"></div>
+  <button class="quiet" id="wB">Change instrument</button>
+</div></section>
+<section id="play" hidden><canvas id="pc"></canvas><button class="go" id="power" hidden>Go big!</button><button id="cheer" hidden>Tap to cheer</button></section>
+<div id="msg" role="status" hidden></div>
+
+<script src="songs.js"></script>
+<script src="net.js"></script>
+<script src="draw.js"></script>
+<script src="host.js"></script>
+<script src="phone.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
